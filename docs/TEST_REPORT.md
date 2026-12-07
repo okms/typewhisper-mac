@@ -89,3 +89,27 @@ Quit the app after the test and reopen normally. The report includes every raw t
 ## Resource use on the M4 Pro
 
 With both local models resident after dictation, `vmmap -summary PID` reported a 4.3 GiB physical footprint and a 5.3 GiB process-lifetime peak. The 3.9 GiB IOAccelerator graphics mapping is part of the shared-memory workload. Eight one-second `ps -p PID -o %cpu=,rss=` observations between requests averaged 0.21% CPU. These measurements cover the daily app only. An independent Xcode test process was running and the system reported normal memory pressure.
+
+## Apple Intelligence and Gemma on the same Bokmål inputs
+
+On 2026-12-08 the M4 Pro reported Apple's local Foundation Models provider available after the Siri language was matched to the English (US) system language. Both installed Bokmål workflows have the same custom instruction and spoken language. The original always runs with Gemma E4B 4-bit. The Apple workflow is manual and pins Apple Intelligence.
+
+The provider comparison used the four Bokmål fixtures from `scripts/norwegian-tests/workflow-cases.json`, the installed instruction, the app's dictated-text boundaries and its existing `evaluate_text` checks. Apple used the fork's `FoundationModelsProvider.process`. Gemma used the built Local LLM plugin with local weights. Wall times below cover one request each. The Gemma model loaded in a separate 1.57 s step. The first Apple call includes first-use work. These samples cover short dictations.
+
+| Fixture | Apple | Gemma |
+| --- | ---: | ---: |
+| Compound and filler (SharePoint) | 2.97 s | 0.89 s |
+| Repetition and compound (TypeWhisper) | 0.48 s | 0.75 s |
+| Technical terms and contrast | 0.55 s | 0.91 s |
+| Negated instruction | 0.42 s | 0.75 s |
+
+Both passed 4/4. Apple changed “men” to “mens” in the third case. Gemma matched all four references exactly. In an additional self-correction test, both retained the retracted “torsdag” in “torsdag nei fredag klokka 14.30”. Both preserved the time and intended Friday. Both handled “status rapporten” and kept the instruction to hold off sending to the customer. In a separate run through Settings → Workflows → Try It Out, Gemma returned “Vi bruker talegjenkjenning i TypeWhisper.” in 0.9 s. Apple returned the same words in 0.8 s and omitted the final period.
+
+For reproducible **app-level** comparison, use the temporary authenticated API launch documented above and run the shipped verifier once per Bokmål workflow. The Nynorsk workflow and speech accuracy checks also run each time. Compare the four Bokmål rows in the JSON reports.
+
+```bash
+python3 -B scripts/verify-norwegian.py --run-workflows --report .build/no/compare-gemma.json
+python3 -B scripts/verify-norwegian.py --run-workflows --cleanup-workflow 'Norsk språkvask (Bokmål) – Apple' --report .build/no/compare-apple.json
+```
+
+In an isolated Gemma plugin process, Mach physical footprint was 0.006 GiB before activation, 4.15 GiB after loading, and 4.49 GiB after one inference. Separately, one Apple on-device inference service showed about 365–390 MiB in macOS `top` during or shortly after requests. This samples one process. Shared model pages, other services and accelerator allocations prevent inferring Apple's total system-wide cost from this number. Selecting the manual Apple workflow leaves Gemma's independent keep-loaded setting in effect.

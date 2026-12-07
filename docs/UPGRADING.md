@@ -19,6 +19,16 @@ Provider keys and account secrets live in Keychain, not those folders or the pre
 
 `api-discovery.json` contains local API discovery data, including its bearer token; `api-port` is runtime state. Exclude both from backups and Git; the app regenerates them. Model repositories can contain `.cache/` metadata inside Application Support; the `ditto` backup retains it. TypeWhisper does not define `~/.cache` as its canonical state or weight location; separate tools may place rebuildable caches there. The in-app portable User Data export omits weights, plug-in bundles, voice profiles, and these runtime files, so it is not a full rollback backup.
 
+## Switching to an upstream release
+
+Replacing or rebuilding the daily app leaves its Application Support folder on disk. For an offline backup of Gemma, copy the entire `PluginData/com.typewhisper.local-llm-mlx/models/` tree. The repository snapshot contains symlinks into the shared `models/blobs/` directory. Klang's runtime files are together in `Models/KlangPianissimo/`.
+
+Once an upstream release supports your preferred Norwegian speech engine and cleanup provider, make the private backup below. Export the desired categories from the fork's User Data settings. Quit the fork, open the direct-distribution upstream app and import the export there. Install or select the speech and cleanup models supported in that release. Check the provider selected in each imported workflow, since plugin and model IDs can change between builds. Run a short dictation with a compound word, a product name and a negation before retiring the fork. You can return to the local build and its separate data directory during the trial. Keep the personal GitHub fork as an archive if you stop maintaining it.
+
+## Comparing Apple Intelligence with Gemma
+
+On the configured Mac, ordinary dictation uses the always-on `Norsk språkvask (Bokmål)` workflow with Gemma. The manually added `Norsk språkvask (Bokmål) – Apple` workflow uses the same instructions, the Apple Intelligence provider override and the Manual trigger. Select it from the Workflow Palette for a trial. To compare the same raw transcript, open each workflow in Settings → Workflows → Edit, paste it into Try It Out, then choose Run Test. Returning to ordinary dictation uses Gemma again. The Apple workflow is user configuration and is included in a workflow export. The on-device Apple model is installed and managed by macOS.
+
 ## Private backup
 
 Quit TypeWhisper first. Run from the checkout root. This stores a private copy outside the repository, includes the daily app bundle for paired rollback, and uses `ditto` to retain symlinks and macOS metadata. The copy can be large.
