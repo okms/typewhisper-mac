@@ -260,6 +260,16 @@ enum SetupWizardEngineLimitation: Equatable, Sendable {
 extension SetupWizardEngineRecommendation {
     static func recommend(for input: SetupWizardEngineRecommendationInput) -> SetupWizardEngineRecommendation {
         let memoryGB = memoryGB(of: input)
+        let pianissimo = NorwegianDictationDefaults.speechModelId
+        if input.architecture == "arm64", memoryGB >= 8,
+           input.spokenLanguages == .specific(["nb"]),
+           let state = input.engines[.parakeet], state.isInstalled,
+           state.downloadedModelIds.contains(pianissimo) || (state.isReady && state.selectedModelId == pianissimo) {
+            return .engine(SetupWizardEngineChoice(
+                engine: .parakeet, modelId: pianissimo, modelIsDownloaded: true,
+                reason: .supportsLanguages(["nb"]), availability: .available
+            ))
+        }
         var compatible: [SetupWizardEngineChoice] = []
 
         for engine in SetupWizardLocalEngine.offered {

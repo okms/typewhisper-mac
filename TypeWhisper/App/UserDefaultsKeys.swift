@@ -299,3 +299,33 @@ enum UserDefaultsKeys {
     static let supporterDiscordClaimStatus = "supporterDiscordClaimStatus"
     static let supporterDiscordSessionId = "supporterDiscordSessionId"
 }
+
+/// Seed a new installation once. An explicit model unload removes its loadedModel key.
+enum NorwegianDictationDefaults {
+    static let speechModelId = "klang-pianissimo-no"
+
+    static func seed(in defaults: UserDefaults, cleanupModelId: String) {
+        let seededKey = "norwegianDictationDefaultsSeeded"
+        guard !defaults.bool(forKey: seededKey) else { return }
+        defer { defaults.set(true, forKey: seededKey) }
+        guard !defaults.bool(forKey: UserDefaultsKeys.setupWizardCompleted),
+              defaults.object(forKey: UserDefaultsKeys.selectedEngine) == nil else { return }
+
+        // The host restores both local models at startup only with automatic unloading disabled.
+        if ProcessInfo.processInfo.physicalMemory >= 32 * 1_073_741_824,
+           defaults.object(forKey: UserDefaultsKeys.modelAutoUnloadSeconds) == nil {
+            defaults.set(0, forKey: UserDefaultsKeys.modelAutoUnloadSeconds)
+        }
+        let settings = [
+            UserDefaultsKeys.selectedEngine: "parakeet",
+            UserDefaultsKeys.selectedLanguage: "nb",
+            "plugin.com.typewhisper.parakeet.selectedModel": speechModelId,
+            "plugin.com.typewhisper.parakeet.loadedModel": speechModelId,
+            "plugin.com.typewhisper.local-llm-mlx.selectedLLMModel": cleanupModelId,
+            "plugin.com.typewhisper.local-llm-mlx.loadedModel": cleanupModelId
+        ]
+        for (key, value) in settings where defaults.object(forKey: key) == nil {
+            defaults.set(value, forKey: key)
+        }
+    }
+}

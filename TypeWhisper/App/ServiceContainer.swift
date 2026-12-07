@@ -206,6 +206,11 @@ final class ServiceContainer: ObservableObject {
         textDiffService = TextDiffService()
         profileService = ProfileService()
         workflowService = WorkflowService()
+        #if !APPSTORE && arch(arm64)
+        if !AppConstants.isRunningTests && !AppConstants.isScreenshotAutomation {
+            workflowService.seedNorwegianDefaultWorkflowsIfNeeded()
+        }
+        #endif
         workflowService.onScreenContextWorkflowsAvailable = {
             // Asynchronous, so the system prompt never interrupts a save or app startup.
             DispatchQueue.main.async { ScreenContextService.requestPermissionIfNeeded() }

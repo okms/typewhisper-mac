@@ -1,0 +1,73 @@
+{
+  "fixture_type": "synthetic Bokmal cleanup dictation for named workflows; no user content",
+  "cases": [
+    {
+      "id": "clean-nb01-compound-filler",
+      "workflow_kind": "bokmal",
+      "language": "nb",
+      "input": "eh prosjekt portalen i SharePoint er klar liksom",
+      "reference": "Prosjektportalen i SharePoint er klar.",
+      "required_terms": ["prosjektportalen", "SharePoint", "klar"],
+      "forbidden_terms": ["eh", "liksom", "Google"],
+      "punctuation": {"must_end_with_period": true},
+      "max_wer": 0.45
+    },
+    {
+      "id": "clean-nb02-compound-repetition",
+      "workflow_kind": "bokmal",
+      "language": "nb",
+      "input": "vi vi bruker tale gjenkjenning i TypeWhisper",
+      "reference": "Vi bruker talegjenkjenning i TypeWhisper.",
+      "required_terms": ["talegjenkjenning", "TypeWhisper"],
+      "forbidden_terms": ["vi vi", "OpenAI"],
+      "punctuation": {"must_end_with_period": true},
+      "max_wer": 0.45
+    },
+    {
+      "id": "clean-nb03-cloud-local-contrast",
+      "workflow_kind": "bokmal",
+      "language": "nb",
+      "input": "CoreML kjører lokalt men Azure AI Foundry bruker vi i skyen",
+      "reference": "CoreML kjører lokalt, men Azure AI Foundry bruker vi i skyen.",
+      "required_terms": ["CoreML", "lokalt", "Azure AI Foundry", "skyen"],
+      "forbidden_terms": ["AWS", "Google Cloud", "OpenAI"],
+      "punctuation": {"must_end_with_period": true, "must_contain": [","]},
+      "max_wer": 0.4
+    },
+    {
+      "id": "clean-nb04-negation-order",
+      "workflow_kind": "bokmal",
+      "language": "nb",
+      "input": "ikke send rapporten før Nora har godkjent den",
+      "reference": "Ikke send rapporten før Nora har godkjent den.",
+      "required_terms": ["ikke", "send", "rapporten", "før", "Nora", "godkjent"],
+      "forbidden_terms": ["send rapporten nå", "Nora har ikke godkjent"],
+      "punctuation": {"must_end_with_period": true},
+      "max_wer": 0.3
+    },
+    {
+      "id": "clean-nn01-bokmal-source",
+      "workflow_kind": "nynorsk",
+      "language": "nn",
+      "input": "Altså, jeg kommer tilbake etter møtet, men først sender jeg meldingen til Nora. Ikke legg til en dato.",
+      "reference": "Eg kjem tilbake etter møtet, men fyrst sender eg meldinga til Nora. Ikkje legg til ein dato.",
+      "required_terms": ["eg", "kjem", "meldinga", "ikkje", "Nora"],
+      "required_term_groups": [["fyrst", "først"]],
+      "forbidden_terms": ["jeg", "kommer", "meldingen", "ikke"],
+      "punctuation": {"must_end_with_period": true},
+      "max_wer": 0.55
+    },
+    {
+      "id": "clean-nn02-actual-bokmal-language-hint",
+      "workflow_kind": "nynorsk",
+      "language": "nb",
+      "input": "Hun har fått en melding fra skolen. Ikke åpne døren før kurset er ferdig.",
+      "reference": "Ho har fått ei melding frå skulen. Ikkje opne døra før kurset er ferdig.",
+      "required_terms": ["ho", "ei melding", "frå", "ikkje", "før", "kurset", "ferdig"],
+      "required_term_groups": [["skulen", "skolen"], ["opna", "opne", "opn"]],
+      "forbidden_terms": ["hun", "ikke", "åpne"],
+      "punctuation": {"must_end_with_period": true},
+      "max_wer": 0.3
+    }
+  ]
+}

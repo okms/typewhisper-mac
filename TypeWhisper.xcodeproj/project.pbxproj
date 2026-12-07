@@ -550,6 +550,8 @@
 		5AF00000000000000000000D /* popup in Resources */ = {isa = PBXBuildFile; fileRef = 5AF00000000000000000002D /* popup */; };
 		5AF00000000000000000000E /* settings.js in Resources */ = {isa = PBXBuildFile; fileRef = 5AF00000000000000000002E /* settings.js */; };
 		5E7A00000000000000000001 /* SpeechAnalyzerPlugin.bundle in Embed Built-In Plugins */ = {isa = PBXBuildFile; fileRef = BB00000000000000000159 /* SpeechAnalyzerPlugin.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B30200000000000000000001 /* LocalLLMPlugin.bundle in Embed Built-In Plugins */ = {isa = PBXBuildFile; fileRef = BB00000000000000000290 /* LocalLLMPlugin.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B30100000000000000000001 /* ParakeetPlugin.bundle in Embed Built-In Plugins */ = {isa = PBXBuildFile; fileRef = BB00000000000000000156 /* ParakeetPlugin.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		6CB202A0A4799036AF9067A7 /* SpeakerDiarizationPlugin.bundle in Embed Built-In Plugins */ = {isa = PBXBuildFile; fileRef = 8418AAA27B2D8C818BCF5019 /* SpeakerDiarizationPlugin.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		AA00000000000000000199 /* VoxtralPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000000191 /* VoxtralPlugin.swift */; };
 		AA00000000000000000200 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = BB00000000000000000192 /* manifest.json */; };
@@ -859,6 +861,20 @@
 			remoteGlobalIDString = DD00000000000000000012;
 			remoteInfo = SpeechAnalyzerPlugin;
 		};
+		B30200000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EE00000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DD00000000000000000033;
+			remoteInfo = LocalLLMPlugin;
+		};
+		B30100000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EE00000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DD00000000000000000011;
+			remoteInfo = ParakeetPlugin;
+		};
 		BD8BF8C00922115276D97966 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = EE00000000000000000001 /* Project object */;
@@ -922,6 +938,8 @@
 			dstSubfolderSpec = 13;
 			files = (
 				5E7A00000000000000000001 /* SpeechAnalyzerPlugin.bundle in Embed Built-In Plugins */,
+				B30200000000000000000001 /* LocalLLMPlugin.bundle in Embed Built-In Plugins */,
+				B30100000000000000000001 /* ParakeetPlugin.bundle in Embed Built-In Plugins */,
 				6CB202A0A4799036AF9067A7 /* SpeakerDiarizationPlugin.bundle in Embed Built-In Plugins */,
 			);
 			name = "Embed Built-In Plugins";
@@ -3849,6 +3867,8 @@
 				E1A000000000000000000060 /* PBXTargetDependency */,
 				5AF000000000000000000060 /* PBXTargetDependency */,
 				5E7A00000000000000000004 /* PBXTargetDependency */,
+				B30200000000000000000004 /* PBXTargetDependency */,
+				B30100000000000000000004 /* PBXTargetDependency */,
 				C2AF9B8B174BB5B9D6858EF4 /* PBXTargetDependency */,
 				1C1000000000000000000045 /* PBXTargetDependency */,
 			);
@@ -6917,6 +6937,16 @@
 			isa = PBXTargetDependency;
 			target = DD00000000000000000012 /* SpeechAnalyzerPlugin */;
 			targetProxy = 5E7A00000000000000000003 /* PBXContainerItemProxy */;
+		};
+		B30200000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DD00000000000000000033 /* LocalLLMPlugin */;
+			targetProxy = B30200000000000000000003 /* PBXContainerItemProxy */;
+		};
+		B30100000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DD00000000000000000011 /* ParakeetPlugin */;
+			targetProxy = B30100000000000000000003 /* PBXContainerItemProxy */;
 		};
 		C2AF9B8B174BB5B9D6858EF4 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

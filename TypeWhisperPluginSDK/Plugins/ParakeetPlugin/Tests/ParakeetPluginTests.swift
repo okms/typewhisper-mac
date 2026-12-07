@@ -811,11 +811,71 @@ final class ParakeetPluginTests: XCTestCase {
         let plugin = makePlugin()
         XCTAssertEqual(
             plugin.transcriptionModels.map(\.id),
-            ["parakeet-ultra", "parakeet-tdt-0.6b-v3", "fluid-speech-pro", "fluid-speech-mini", "parakeet-tdt-0.6b-v2", "nemotron-3.5-asr-streaming-0.6b"]
+            ["parakeet-ultra", "parakeet-tdt-0.6b-v3", "klang-pianissimo-no", "fluid-speech-pro", "fluid-speech-mini", "parakeet-tdt-0.6b-v2", "nemotron-3.5-asr-streaming-0.6b"]
         )
         XCTAssertEqual(ParakeetVersion.from(modelId: "parakeet-ultra"), .ultra)
         XCTAssertEqual(ParakeetVersion.ultra.supportedLanguages, ParakeetVersion.v3.supportedLanguages)
         XCTAssertEqual(ParakeetVersion.ultra.requiredModelFiles, ParakeetVersion.v3.requiredModelFiles)
+    }
+
+    func testKlangPianissimoIsAPinnedNorwegianBokmalModel() throws {
+        let version = ParakeetVersion.klangPianissimo
+        XCTAssertEqual(ParakeetVersion.from(modelId: "klang-pianissimo-no"), version)
+        XCTAssertEqual(version.supportedLanguages, ["nb", "no"], "no is an alias for Bokmål, not Nynorsk")
+        XCTAssertEqual(version.languageCount, 1, "nb and no are one language")
+        XCTAssertEqual(version.languagesForHostDetection, ["nb"])
+        XCTAssertTrue(ParakeetVersion.v3.languagesForHostDetection.isEmpty)
+        XCTAssertFalse(version.acceptsLanguageHint)
+        XCTAssertEqual(version.asrModelVersion, .v3)
+        XCTAssertEqual(version.huggingFaceRepository, "KlangAI/pianissimo-no-coreml")
+        XCTAssertEqual(KlangPianissimoModel.revision, "d93fe7c49d87ab03355507324a58118990a025a3")
+        XCTAssertEqual(version.installDirectory.lastPathComponent, "KlangPianissimo")
+        XCTAssertFalse(KlangPianissimoModel.filePatterns.contains { $0.hasPrefix("fp16/") })
+        XCTAssertTrue(KlangPianissimoModel.filePatterns.contains("parakeet_vocab.json"))
+        XCTAssertTrue(KlangPianissimoModel.filePatterns.contains("parakeet_v3_vocab.json"))
+    }
+
+    func testKlangPianissimoRejectsExplicitNynorskAndOtherLanguages() {
+        XCTAssertNoThrow(try ParakeetPlugin.validateKlangPianissimoLanguage(nil))
+        XCTAssertNoThrow(try ParakeetPlugin.validateKlangPianissimoLanguage("nb-NO"))
+        XCTAssertNoThrow(try ParakeetPlugin.validateKlangPianissimoLanguage("no"))
+        XCTAssertThrowsError(try ParakeetPlugin.validateKlangPianissimoLanguage("nn")) { error in
+            XCTAssertTrue(error.localizedDescription.contains("Bokmål only"))
+            XCTAssertTrue(error.localizedDescription.contains("Nynorsk (nn)"))
+        }
+        XCTAssertThrowsError(try ParakeetPlugin.validateKlangPianissimoLanguage("en"))
+    }
+
+    func testKlangPianissimoInstalledCheckRequiresAllFiveModelFoldersAndFluidAudioVocabularyName() throws {
+        let directory = try makeTemporaryDirectory(prefix: "KlangPianissimo")
+        for folder in KlangPianissimoModel.modelFolders {
+            for relativePath in ["coremldata.bin", "model.mil", "weights/weight.bin"] {
+                let file = directory.appendingPathComponent(folder).appendingPathComponent(relativePath)
+                try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Data([1]).write(to: file)
+            }
+        }
+        try Data([1]).write(to: directory.appendingPathComponent("parakeet_v3_vocab.json"))
+        XCTAssertFalse(KlangPianissimoModel.isInstalled(at: directory), "FluidAudio requires parakeet_vocab.json")
+        try Data([1]).write(to: directory.appendingPathComponent(ModelNames.ASR.vocabularyFile))
+        XCTAssertTrue(KlangPianissimoModel.isInstalled(at: directory))
+    }
+
+    func testModelCatalogReportsDownloadedAndLoadedStatusForKlangPianissimo() {
+        let plugin = makePlugin()
+        let model = plugin.modelCatalog.first { $0.id == "klang-pianissimo-no" }
+        XCTAssertNotNil(model)
+        XCTAssertEqual(model?.downloaded, KlangPianissimoModel.isInstalled(at: ParakeetVersion.klangPianissimo.installDirectory))
+        XCTAssertEqual(model?.loaded, false)
+    }
+
+    func testHostLanguageDetectionIsEnabledOnlyForTheSelectedKlangModel() throws {
+        let plugin = makePlugin()
+        XCTAssertTrue(plugin.languagesForHostDetection.isEmpty)
+        let host = try PluginTestHostServices(defaults: ["selectedModel": "klang-pianissimo-no"])
+        plugin.activate(host: host)
+        XCTAssertEqual(plugin.languagesForHostDetection, ["nb"])
+        plugin.deactivate()
     }
 
     func testUltraLoadsWhenNoModelWasChosenYet() async throws {

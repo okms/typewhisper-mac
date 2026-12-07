@@ -1011,7 +1011,11 @@ struct SetupWizardView: View {
                 reportedLanguages: languages.isEmpty ? nil : languages,
                 modelIds: engine.map { $0.modelCatalog.map(\.id) },
                 selectedModelId: engine?.selectedModelId,
-                downloadedModelIds: engine.map(modelManager.downloadedModelIds(of:)) ?? []
+                downloadedModelIds: engine.map {
+                    modelManager.downloadedModelIds(of: $0).union(
+                        $0.modelCatalog.filter { $0.downloaded == true }.map(\.id)
+                    )
+                } ?? []
             )
         }
 

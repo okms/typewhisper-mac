@@ -199,9 +199,13 @@ final class ContactsDictionaryImportTests: XCTestCase {
         XCTAssertTrue(dictionary.addEntry(type: .correction, original: "kubernetis", replacement: "Kubernetes"))
         try dictionary.applyContactNames(adding: ["Aaron", "Abby"], removing: [])
 
-        XCTAssertEqual(dictionary.enabledTerms(), ["Zeppelin", "Aaron", "Abby"])
+        // Norwegian collation sorts the initial “Aa” in Aaron with “Å”.
+        // User terms always have priority, whichever contact the current locale sorts first.
+        let contacts = ["Aaron", "Abby"].sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        XCTAssertEqual(dictionary.enabledTerms(), ["Zeppelin"] + contacts)
         XCTAssertEqual(dictionary.vocabularyForPrompt(limit: 2), ["Kubernetes", "Zeppelin"])
-        XCTAssertEqual(dictionary.vocabularyForPrompt(limit: 3), ["Aaron", "Kubernetes", "Zeppelin"])
+        XCTAssertEqual(dictionary.vocabularyForPrompt(limit: 3), [contacts[0], "Kubernetes", "Zeppelin"]
+            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending })
     }
 
     func testBothEditionsDeclareContactsUsageAndEntitlement() throws {

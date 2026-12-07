@@ -97,7 +97,7 @@ final class ParakeetModelPrewarm: @unchecked Sendable {
 // a host reads a declared policy for a model override by selecting that model, which reloads
 // Parakeet models.
 @objc(ParakeetPlugin)
-final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscriptionEnginePlugin, DictionaryTermsSettingEnabling, LiveTranscriptionCapablePlugin, LiveTranscriptionModelSupportProviding, LiveTranscriptionProgressModeProviding, PluginSettingsActivityReporting, PassiveModelRestoreProviding, TransientModelSelectionProviding, PluginCustomModelImportInspecting, @unchecked Sendable {
+final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscriptionEnginePlugin, DictionaryTermsSettingEnabling, LiveTranscriptionCapablePlugin, LiveTranscriptionModelSupportProviding, LiveTranscriptionProgressModeProviding, PluginSettingsActivityReporting, PassiveModelRestoreProviding, TransientModelSelectionProviding, PluginCustomModelImportInspecting, TranscriptionModelCatalogProviding, HostLanguageDetectionEnginePlugin, @unchecked Sendable {
     static let pluginId = "com.typewhisper.parakeet"
     static let pluginName = "Parakeet"
     static let vocabularyAssetFileName = "parakeet_vocab.json"
@@ -254,8 +254,23 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
         }
     }
 
+    var availableModels: [PluginModelInfo] {
+        availableVersions.map { version in
+            let definition = version.modelDef
+            return PluginModelInfo(
+                id: definition.id,
+                displayName: definition.displayName,
+                sizeDescription: definition.sizeDescription,
+                languageCount: version.languageCount,
+                downloaded: isModelDownloaded(version: version),
+                loaded: loadedModelId == definition.id
+            )
+        }
+    }
+
     var selectedModelId: String? { transientSelection.modelId ?? _selectedModelId }
     var supportsStreaming: Bool { true }
+    var languagesForHostDetection: [String] { selectedVersion.languagesForHostDetection }
 
     // MARK: - Live Transcription
 
@@ -469,6 +484,11 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
             throw PluginTranscriptionError.apiError("Parakeet does not support translation")
         }
 
+        let loadedVersion = loadedModelId.flatMap(self.version(forModelId:)) ?? selectedVersion
+        if loadedVersion == .klangPianissimo {
+            try Self.validateKlangPianissimoLanguage(language)
+        }
+
         if vocabularyBoostingEnabled {
             await configureBoostingIfNeeded(prompt: prompt, dictionaryTermHints: dictionaryTermHints)
         }
@@ -478,7 +498,6 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
             minimumDuration: 1.0,
             sampleRate: 16_000
         )
-        let loadedVersion = loadedModelId.flatMap(self.version(forModelId:)) ?? selectedVersion
         let fluidLanguage = loadedVersion.acceptsLanguageHint ? Self.fluidAudioLanguage(for: language) : nil
         let progressTask: Task<Void, Never>? = if Self.shouldObserveSourceProgress(sampleCount: normalizedSamples.count) {
             Task { [asrManager, duration = audio.duration, onSourceProgress] in
@@ -770,6 +789,21 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
 
         guard let primaryCode, !primaryCode.isEmpty else { return nil }
         return Language(rawValue: primaryCode)
+    }
+
+    static func validateKlangPianissimoLanguage(_ language: String?) throws {
+        guard let language else { return }
+        let primaryCode = language
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .split(whereSeparator: { $0 == "-" || $0 == "_" })
+            .first
+            .map(String.init)
+        if let primaryCode, !["nb", "no"].contains(primaryCode) {
+            throw PluginTranscriptionError.apiError(
+                "Klang Pianissimo supports Norwegian Bokmål only. Nynorsk (nn) is not available yet."
+            )
+        }
     }
 
     /// Nemotron's language prompt: the requested locale when the model card lists it, otherwise
@@ -1346,6 +1380,9 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
                 if let fluidSpeechModel = version.fluidSpeechModel {
                     try await installFluidSpeech(fluidSpeechModel)
                     models = try Self.loadInstalledModels(version: version)
+                } else if version == .klangPianissimo {
+                    try await installKlangPianissimo()
+                    models = try Self.loadInstalledModels(version: version)
                 } else if version == .nemotronStreaming {
                     try await installNemotronStreaming()
                     downloadProgress = 0.7
@@ -1456,6 +1493,17 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
             listFiles: { try await download.listRemoteFiles(token: token) },
             downloadFile: { remotePath, destination in
                 try await download.downloadRemoteFile(remotePath, to: destination, token: token)
+            },
+            progress: { [weak self] fraction in self?.reportPinnedDownloadProgress(fraction) }
+        )
+    }
+
+    private func installKlangPianissimo() async throws {
+        let download = KlangPianissimoModel.download
+        try await download.install(
+            listFiles: { try await download.listRemoteFiles(token: nil) },
+            downloadFile: { remotePath, destination in
+                try await download.downloadRemoteFile(remotePath, to: destination, token: nil)
             },
             progress: { [weak self] fraction in self?.reportPinnedDownloadProgress(fraction) }
         )
@@ -1710,6 +1758,9 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
     /// directory, so those bytes count toward the download instead of being deleted.
     private func reserveDownloadSpace(for version: ParakeetVersion) async throws -> PluginDownloadSpaceReservation? {
         let cacheDir = version.installDirectory
+        if version == .klangPianissimo {
+            return try await KlangPianissimoModel.download.reserveDiskSpace(token: nil)
+        }
         if let fluidSpeechModel = version.fluidSpeechModel {
             return try await fluidSpeechModel.download.reserveDiskSpace(token: _hfToken)
         }
@@ -1743,6 +1794,8 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
 
     fileprivate func isModelDownloaded(version: ParakeetVersion) -> Bool {
         switch version {
+        case .klangPianissimo:
+            return KlangPianissimoModel.isInstalled(at: version.installDirectory)
         case .fluidSpeechMini, .fluidSpeechPro:
             return FluidSpeechModel.isInstalled(at: version.installDirectory)
         case .nemotronStreaming:
@@ -1757,6 +1810,7 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
 
     /// Whether the model loads from its installed files without downloading.
     private func isModelInstalled(version: ParakeetVersion) -> Bool {
+        if version == .klangPianissimo { return isModelDownloaded(version: version) }
         // Nemotron has no separate vocabulary file to fetch; its tokenizer is part of the model folder.
         guard version != .nemotronStreaming else { return isModelDownloaded(version: version) }
         let vocabularyURL = Self.vocabularyAssetDirectory(for: version)
@@ -2058,6 +2112,7 @@ final class ParakeetPlugin: NSObject, DictionaryTermHintSourceProgressTranscript
 enum ParakeetVersion: Hashable, CaseIterable {
     case ultra
     case v3
+    case klangPianissimo
     case fluidSpeechPro
     case fluidSpeechMini
     case v2
@@ -2066,13 +2121,14 @@ enum ParakeetVersion: Hashable, CaseIterable {
     case imported(ParakeetImportedModel)
 
     /// The built-in models, in the order they are offered.
-    static let allCases: [ParakeetVersion] = [.ultra, .v3, .fluidSpeechPro, .fluidSpeechMini, .v2, .nemotronStreaming]
+    static let allCases: [ParakeetVersion] = [.ultra, .v3, .klangPianissimo, .fluidSpeechPro, .fluidSpeechMini, .v2, .nemotronStreaming]
 
     /// Saved as the selected version; an imported model saves its model ID.
     var rawValue: String {
         switch self {
         case .ultra: "ultra"
         case .v3: "v3"
+        case .klangPianissimo: "klangPianissimo"
         case .fluidSpeechPro: "fluidSpeechPro"
         case .fluidSpeechMini: "fluidSpeechMini"
         case .v2: "v2"
@@ -2106,6 +2162,7 @@ enum ParakeetVersion: Hashable, CaseIterable {
         switch self {
         case .v2: return .v2
         case .v3: return .v3
+        case .klangPianissimo: return .v3
         // Fluid Speech keeps Ultra's decoder, joint network and decode contract.
         case .ultra, .fluidSpeechMini, .fluidSpeechPro: return .ultra
         case .nemotronStreaming: return nil
@@ -2127,7 +2184,7 @@ enum ParakeetVersion: Hashable, CaseIterable {
 
     /// Whether Vocabulary Boosting and its CTC model work with this model's output.
     var supportsVocabularyBoosting: Bool {
-        self != .nemotronStreaming
+        self != .nemotronStreaming && self != .klangPianissimo
     }
 
     /// Hugging Face repository the model files come from.
@@ -2135,6 +2192,7 @@ enum ParakeetVersion: Hashable, CaseIterable {
         switch self {
         case .v2: return Repo.parakeetV2.remotePath
         case .v3: return Repo.parakeetV3.remotePath
+        case .klangPianissimo: return KlangPianissimoModel.repository
         case .ultra: return Repo.parakeetUltra.remotePath
         case .fluidSpeechMini: return FluidSpeechModel.mini.repository
         case .fluidSpeechPro: return FluidSpeechModel.pro.repository
@@ -2149,6 +2207,7 @@ enum ParakeetVersion: Hashable, CaseIterable {
         switch self {
         case .v2: return AsrModels.defaultCacheDirectory(for: .v2)
         case .v3: return AsrModels.defaultCacheDirectory(for: .v3)
+        case .klangPianissimo: return KlangPianissimoModel.directory
         case .ultra: return AsrModels.defaultCacheDirectory(for: .ultra)
         case .fluidSpeechMini: return FluidSpeechModel.mini.directory
         case .fluidSpeechPro: return FluidSpeechModel.pro.directory
@@ -2162,7 +2221,7 @@ enum ParakeetVersion: Hashable, CaseIterable {
     var requiredModelFiles: Set<String> {
         switch self {
         case .v2: return ModelNames.ASR.requiredModels
-        case .v3, .ultra: return ModelNames.ASR.requiredModelsV3()
+        case .v3, .ultra, .klangPianissimo: return ModelNames.ASR.requiredModelsV3()
         case .fluidSpeechMini, .fluidSpeechPro: return FluidSpeechModel.modelFolders
         case .nemotronStreaming: return NemotronStreaming.modelFolders
         case .imported: return Set(ParakeetModelImport.Role.allCases.map(\.installedName))
@@ -2174,6 +2233,7 @@ enum ParakeetVersion: Hashable, CaseIterable {
         switch self {
         case .v2, .fluidSpeechMini, .fluidSpeechPro: return ModelNames.ASR.jointFile
         case .v3, .ultra: return ModelNames.ASR.jointV3File
+        case .klangPianissimo: return ModelNames.ASR.jointV3File
         case .nemotronStreaming: return ModelNames.NemotronMultilingualStreaming.jointFile
         case .imported: return ParakeetModelImport.jointFileName
         }
@@ -2184,6 +2244,7 @@ enum ParakeetVersion: Hashable, CaseIterable {
     /// and v2 ignores the hint. Nemotron takes the language as its prompt.
     var acceptsLanguageHint: Bool {
         if case .imported(let model) = self { return model.settings.hasTopK }
+        if self == .klangPianissimo { return false }
         return fluidSpeechModel == nil
     }
 
@@ -2201,6 +2262,13 @@ enum ParakeetVersion: Hashable, CaseIterable {
                 id: "parakeet-tdt-0.6b-v3",
                 displayName: "Parakeet TDT v3",
                 sizeDescription: "~600 MB",
+                ramRequirement: "8 GB+"
+            )
+        case .klangPianissimo:
+            return ParakeetModelDef(
+                id: "klang-pianissimo-no",
+                displayName: "Klang Pianissimo for Norwegian",
+                sizeDescription: "~649 MB",
                 ramRequirement: "8 GB+"
             )
         case .ultra:
@@ -2247,6 +2315,8 @@ enum ParakeetVersion: Hashable, CaseIterable {
             return ["en"]
         case .imported(let model) where model.asrModelVersion == .v2:
             return ["en"]
+        case .klangPianissimo:
+            return ["nb", "no"]
         case .v3, .ultra, .fluidSpeechPro, .imported:
             return ["bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk"]
         case .nemotronStreaming:
@@ -2254,8 +2324,12 @@ enum ParakeetVersion: Hashable, CaseIterable {
         }
     }
 
+    var languagesForHostDetection: [String] {
+        self == .klangPianissimo ? ["nb"] : []
+    }
+
     var languageCount: Int {
-        supportedLanguages.count
+        self == .klangPianissimo ? 1 : supportedLanguages.count
     }
 
     func settingsDescription(bundle: Bundle) -> String {
@@ -2264,6 +2338,8 @@ enum ParakeetVersion: Hashable, CaseIterable {
             return String(localized: "NVIDIA Parakeet TDT V2 - extremely fast on Apple Silicon. English only, highest recall. No API key required.", bundle: bundle)
         case .v3:
             return String(localized: "NVIDIA Parakeet TDT - extremely fast on Apple Silicon. 25 European languages, no API key required.", bundle: bundle)
+        case .klangPianissimo:
+            return String(localized: "Klang Pianissimo for Norwegian by Klang AI. Specialized for Bokmål, runs locally on Apple silicon, no API key required. Licensed CC BY 4.0.", bundle: bundle)
         case .ultra:
             return String(localized: "Moondream Parakeet Ultra - Parakeet TDT v3 trained further for higher accuracy. 25 European languages, no API key required.", bundle: bundle)
         case .fluidSpeechPro:
@@ -2430,6 +2506,62 @@ struct PinnedModelDownload: Sendable {
             return nil
         }
         return size.int64Value
+    }
+}
+
+// MARK: - Klang Pianissimo
+
+/// Klang Pianissimo's Core ML conversion is not in FluidAudio's registry. Keep its download
+/// pinned to the reviewed 8-bit release and alongside the app's own model data.
+struct KlangPianissimoModel: Sendable {
+    static let repository = "KlangAI/pianissimo-no-coreml"
+    static let revision = "d93fe7c49d87ab03355507324a58118990a025a3"
+    static let modelFolders = [
+        ModelNames.ASR.preprocessorFile,
+        ModelNames.ASR.encoderFile,
+        ModelNames.ASR.decoderFile,
+        ModelNames.ASR.jointV3File,
+        "Prompt.mlmodelc",
+    ]
+    static let filePatterns = modelFolders.sorted().map { "\($0)/*" }
+        + ["parakeet_v3_vocab.json", ModelNames.ASR.vocabularyFile]
+
+    static var directory: URL {
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        #if DEBUG
+        let appFolder = "TypeWhisper-Dev"
+        #else
+        let appFolder = "TypeWhisper"
+        #endif
+        return appSupport
+            .appendingPathComponent(appFolder, isDirectory: true)
+            .appendingPathComponent("Models/KlangPianissimo", isDirectory: true)
+    }
+
+    static var download: PinnedModelDownload {
+        PinnedModelDownload(
+            modelName: "Klang Pianissimo for Norwegian",
+            repository: repository,
+            revision: revision,
+            repositoryFolder: nil,
+            filePatterns: filePatterns,
+            directory: directory,
+            isInstalled: { isInstalled(at: $0) }
+        )
+    }
+
+    static func isInstalled(at directory: URL) -> Bool {
+        let modelFilesExist = modelFolders.allSatisfy { folder in
+            ["coremldata.bin", "model.mil", "weights/weight.bin"].allSatisfy { relativePath in
+                FileManager.default.fileExists(
+                    atPath: directory.appendingPathComponent(folder).appendingPathComponent(relativePath).path
+                )
+            }
+        }
+        let hasVocabulary = (PinnedModelDownload.fileSize(
+            of: directory.appendingPathComponent(ModelNames.ASR.vocabularyFile)
+        ) ?? 0) > 0
+        return modelFilesExist && hasVocabulary
     }
 }
 

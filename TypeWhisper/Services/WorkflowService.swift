@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 import Combine
 import os.log
+import TypeWhisperPluginSDK
 
 private let workflowLogger = Logger(
     subsystem: Bundle.main.bundleIdentifier ?? "TypeWhisper",
@@ -42,6 +43,7 @@ struct WorkflowMatchResult {
 @MainActor
 final class WorkflowService: ObservableObject {
     static let defaultShortTranscriptionMinimumWords = 0
+    private static let norwegianDefaultWorkflowsSeededKey = "norwegianDefaultWorkflowsSeeded"
     /// Up to 50 words: a short sentence in a language other than English can take more than 10 (#1784).
     static let shortTranscriptionMinimumWordsRange = 0...50
 
@@ -147,6 +149,67 @@ final class WorkflowService: ObservableObject {
         guard !modelContext.hasChanges else { return }
         userDefaults.removeObject(forKey: UserDefaultsKeys.translationEnabled)
         userDefaults.removeObject(forKey: UserDefaultsKeys.translationTargetLanguage)
+    }
+
+    func seedNorwegianDefaultWorkflowsIfNeeded() {
+        guard !userDefaults.bool(forKey: Self.norwegianDefaultWorkflowsSeededKey) else { return }
+
+        // Existing workflows mean this is an upgrade or restored user data. Preserve
+        // that setup and record that the first-run defaults have been considered.
+        guard workflows.isEmpty else {
+            userDefaults.set(true, forKey: Self.norwegianDefaultWorkflowsSeededKey)
+            return
+        }
+        guard !userDefaults.bool(forKey: UserDefaultsKeys.setupWizardCompleted) else {
+            userDefaults.set(true, forKey: Self.norwegianDefaultWorkflowsSeededKey)
+            return
+        }
+
+        let providerId = PromptAction.norwegianCleanupProviderId
+        let modelId = PromptAction.norwegianCleanupModelId
+        let bokmal = Workflow(
+            name: PromptAction.norwegianBokmalPresetName,
+            sortOrder: 0,
+            template: .custom,
+            trigger: .global(),
+            behavior: WorkflowBehavior(
+                settings: [
+                    "instruction": PromptAction.norwegianBokmalCleanupPrompt,
+                    WorkflowBehavior.inputLanguageSettingKey: "nb",
+                ],
+                providerId: providerId,
+                cloudModel: modelId,
+                temperatureModeRaw: PluginLLMTemperatureMode.custom.rawValue,
+                temperatureValue: 0.0
+            )
+        )
+        let nynorsk = Workflow(
+            name: PromptAction.norwegianNynorskPresetName,
+            sortOrder: 1,
+            template: .custom,
+            trigger: .manual(),
+            behavior: WorkflowBehavior(
+                settings: [
+                    "instruction": PromptAction.norwegianNynorskCleanupPrompt,
+                    WorkflowBehavior.inputLanguageSettingKey: "nb",
+                ],
+                providerId: providerId,
+                cloudModel: modelId,
+                temperatureModeRaw: PluginLLMTemperatureMode.custom.rawValue,
+                temperatureValue: 0.0
+            )
+        )
+
+        modelContext.insert(bokmal)
+        modelContext.insert(nynorsk)
+        do {
+            try modelContext.save()
+            userDefaults.set(true, forKey: Self.norwegianDefaultWorkflowsSeededKey)
+            fetchWorkflows()
+        } catch {
+            modelContext.rollback()
+            workflowLogger.error("Failed to seed Norwegian workflows: \(error.localizedDescription)")
+        }
     }
 
     static func clampedShortTranscriptionMinimumWords(_ value: Int) -> Int {

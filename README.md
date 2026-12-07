@@ -4,6 +4,10 @@
 [![macOS](https://img.shields.io/badge/macOS-14.0%2B-black.svg)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-6-orange.svg)](https://swift.org)
 
+## Norwegian local fork
+
+The `norwegian-local` branch builds TypeWhisper with Klang Pianissimo for Bokmål dictation and two on-device Norwegian cleanup workflows. Install the pinned weights once, then build from source. [Build and launch](docs/ARCHITECTURE.md) · [Model versions and storage](docs/HARDWARE_AND_MODELS.md) · [Backup and upstream upgrades](docs/UPGRADING.md) · [Test results](docs/TEST_REPORT.md)
+
 Speech-to-text and AI text processing for macOS. Transcribe audio using
 on-device AI models or cloud APIs (Groq, OpenAI, xAI/Grok), then transform the
 result with reusable workflows. Your voice data stays on your Mac with local

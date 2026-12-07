@@ -26,6 +26,21 @@ final class SetupWizardEngineRecommendationTests: XCTestCase {
         XCTAssertEqual(recommend(.specific(["hi"]))?.engine, .whisperKit)
     }
 
+    func testInstalledPianissimoIsRecommendedForBokmalOffline() {
+        let model = "klang-pianissimo-no"
+        let state = SetupWizardEngineState(
+            isInstalled: true,
+            reportedLanguages: ["nb"],
+            modelIds: [model, "parakeet-ultra"],
+            selectedModelId: model,
+            downloadedModelIds: [model]
+        )
+        let choice = recommend(.specific(["nb"]), engines: [.parakeet: state], isOffline: true)
+        XCTAssertEqual(choice?.engine, .parakeet)
+        XCTAssertEqual(choice?.modelId, model)
+        XCTAssertEqual(choice?.availability, .available)
+    }
+
     func testEnglishRecommendsParakeetUltra() {
         let choice = recommend(.specific(["en"]))
 

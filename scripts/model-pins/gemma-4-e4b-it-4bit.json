@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "repository": "mlx-community/gemma-4-e4b-it-4bit",
+  "revision": "475b9088d29754a3379866cf5aeb6b41acd313c2",
+  "files": {
+    ".gitattributes": {"size": 1570, "git_blob_sha1": "52373fe24473b1aa44333d318f578ae6bf04b49b"},
+    "README.md": {"size": 593, "git_blob_sha1": "04f02899dc45b0d9deffa167305da20699790e0e"},
+    "chat_template.jinja": {"size": 17336, "git_blob_sha1": "c19999a347da729cf62806a8ddb7eb8e315223b5"},
+    "config.json": {"size": 6628, "git_blob_sha1": "4ee08502c4f98810dd43800ec849bd69f94adc98"},
+    "generation_config.json": {"size": 208, "git_blob_sha1": "e605bb4523b1462ea9d9a3810b9e3ecf7ab7b1f6"},
+    "model.safetensors": {"size": 5146800534, "lfs_sha256": "932b8271fc3fe65adcc78b96c10c6268bbfb13e8f67d1358727c0d6ee97e1eff"},
+    "model.safetensors.index.json": {"size": 240961, "git_blob_sha1": "c03ce5f7086b735345038501f731634de064493b"},
+    "processor_config.json": {"size": 1316, "git_blob_sha1": "a086fb7e04b477c291a120b0a004abb78b11c6d2"},
+    "tokenizer.json": {"size": 32169626, "lfs_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"},
+    "tokenizer_config.json": {"size": 2740, "git_blob_sha1": "cf6235aee46a24bf71f251c0a4e7a0379948f7d2"}
+  }
+}

@@ -4,6 +4,21 @@ import XCTest
 
 @MainActor
 final class AppDelegateLifecycleTests: XCTestCase {
+    func testNorwegianDefaultsRespectSubsequentUnloadAndLanguageChanges() throws {
+        let suite = "NorwegianDefaults-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        NorwegianDictationDefaults.seed(in: defaults, cleanupModelId: "local-test-model")
+        XCTAssertEqual(defaults.string(forKey: UserDefaultsKeys.selectedLanguage), "nb")
+        XCTAssertEqual(defaults.string(forKey: "plugin.com.typewhisper.parakeet.loadedModel"), "klang-pianissimo-no")
+        defaults.removeObject(forKey: "plugin.com.typewhisper.parakeet.loadedModel")
+        defaults.set("sv", forKey: UserDefaultsKeys.selectedLanguage)
+        NorwegianDictationDefaults.seed(in: defaults, cleanupModelId: "local-test-model")
+        XCTAssertNil(defaults.object(forKey: "plugin.com.typewhisper.parakeet.loadedModel"))
+        XCTAssertEqual(defaults.string(forKey: UserDefaultsKeys.selectedLanguage), "sv")
+    }
+
     /// #1721: on macOS 15, SwiftUI quit the menu bar app when the last window was closed.
     func testClosingTheLastWindowKeepsTheMenuBarAppRunning() {
         let delegate: NSApplicationDelegate = AppDelegate()

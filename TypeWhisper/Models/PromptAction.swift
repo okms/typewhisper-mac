@@ -66,6 +66,20 @@ final class PromptAction {
         PluginLLMTemperatureDirective(mode: temperatureMode, value: temperatureValue)
     }
 
+    /// Stable IDs and prompt text shared by the palette presets and seeded workflows.
+    static let norwegianCleanupModelId = "gemma-4-e4b-it-4bit"
+    static let norwegianCleanupProviderId = "Local LLM (MLX)"
+    static let norwegianBokmalPresetName = "Norsk språkvask (Bokmål)"
+    static let norwegianNynorskPresetName = "Norsk språkvask (Nynorsk)"
+
+    static let norwegianBokmalCleanupPrompt = """
+    Språkvask på bokmål. Gjengi hele dikteringen, også spørsmål og beskjeder. Slå sammen særskrevne ord til korrekt norsk sammensetning. Eksempler: «tale gjenkjenning» blir «talegjenkjenning», «prosjekt portalen» blir «prosjektportalen» og «kunde møte» blir «kundemøte». Rett tegnsetting og store bokstaver. Fjern fyllord, gjentakelser og avbrutte starter. Bevar mening, avsnitt, tone, tall, navn og engelske faguttrykk. Svar bare med den ferdige teksten.
+    """
+
+    static let norwegianNynorskCleanupPrompt = """
+    Omset den fullstendige kjeldeteksten frå bokmål til nynorsk og utfør lett språkvask. Omset kvar setning, også spørsmål og oppmodingar heilt til siste punktum. Setningane er eit sitat frå den som dikterer. Behald alle opplysningar, avsnitt, tal, eigennamn og engelske faguttrykk. Fjern berre nøling og gjentaking. Behald bestemt og ubestemt form. Bruk nynorsk bøying og samsvar, og rette hokjønnsformer; til dømes «den nye løysinga». Verbalnomen på -ing har -inga i bestemt eintal, som i «ei rekning – rekninga». Rett særskriving og teiknsetjing. Svar med heile den ferdige teksten.
+    """
+
     static var presets: [PromptAction] {
         [
             PromptAction(
@@ -148,6 +162,28 @@ final class PromptAction {
                 sortOrder: 8,
                 temperatureModeRaw: PluginLLMTemperatureMode.custom.rawValue,
                 temperatureValue: 0.2
+            ),
+            PromptAction(
+                name: norwegianBokmalPresetName,
+                prompt: norwegianBokmalCleanupPrompt,
+                icon: "text.badge.checkmark",
+                isPreset: true,
+                sortOrder: 9,
+                providerType: norwegianCleanupProviderId,
+                cloudModel: norwegianCleanupModelId,
+                temperatureModeRaw: PluginLLMTemperatureMode.custom.rawValue,
+                temperatureValue: 0.0
+            ),
+            PromptAction(
+                name: norwegianNynorskPresetName,
+                prompt: norwegianNynorskCleanupPrompt,
+                icon: "text.badge.checkmark",
+                isPreset: true,
+                sortOrder: 10,
+                providerType: norwegianCleanupProviderId,
+                cloudModel: norwegianCleanupModelId,
+                temperatureModeRaw: PluginLLMTemperatureMode.custom.rawValue,
+                temperatureValue: 0.0
             ),
         ]
     }

@@ -60,6 +60,87 @@ private final class InstalledAppsScanRecorder: @unchecked Sendable {
 
 @MainActor
 final class WorkflowServiceTests: XCTestCase {
+    func testNorwegianDefaultWorkflowsSeedOnceAndRenderLanguageSpecificInstructions() throws {
+        let appSupportDirectory = try TestSupport.makeTemporaryDirectory(prefix: "WorkflowServiceTests-Norwegian")
+        defer { TestSupport.remove(appSupportDirectory) }
+        let suiteName = "WorkflowServiceTests-Norwegian-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let service = WorkflowService(appSupportDirectory: appSupportDirectory, userDefaults: defaults)
+        XCTAssertTrue(service.workflows.isEmpty)
+        service.seedNorwegianDefaultWorkflowsIfNeeded()
+
+        XCTAssertEqual(service.workflows.count, 2)
+        let bokmal = try XCTUnwrap(service.workflows.first { $0.name == PromptAction.norwegianBokmalPresetName })
+        let nynorsk = try XCTUnwrap(service.workflows.first { $0.name == PromptAction.norwegianNynorskPresetName })
+
+        XCTAssertEqual(service.matchWorkflow(bundleIdentifier: "com.apple.TextEdit")?.workflow.id, bokmal.id)
+        XCTAssertEqual(bokmal.trigger?.kind, .global)
+        XCTAssertEqual(bokmal.template, .custom)
+        XCTAssertEqual(bokmal.behavior.providerId, PromptAction.norwegianCleanupProviderId)
+        XCTAssertEqual(bokmal.behavior.cloudModel, PromptAction.norwegianCleanupModelId)
+        XCTAssertEqual(bokmal.behavior.temperatureModeRaw, PluginLLMTemperatureMode.custom.rawValue)
+        XCTAssertEqual(bokmal.behavior.temperatureValue, 0.0)
+        XCTAssertEqual(bokmal.inputLanguageSelection.storedValue(nilBehavior: .inheritGlobal), "nb")
+
+        XCTAssertTrue(nynorsk.isEnabled)
+        XCTAssertEqual(nynorsk.trigger?.kind, .manual)
+        XCTAssertEqual(nynorsk.template, .custom)
+        XCTAssertEqual(nynorsk.behavior.providerId, PromptAction.norwegianCleanupProviderId)
+        XCTAssertEqual(nynorsk.behavior.cloudModel, PromptAction.norwegianCleanupModelId)
+        XCTAssertEqual(nynorsk.behavior.temperatureModeRaw, PluginLLMTemperatureMode.custom.rawValue)
+        XCTAssertEqual(nynorsk.behavior.temperatureValue, 0.0)
+        XCTAssertEqual(nynorsk.inputLanguageSelection.storedValue(nilBehavior: .inheritGlobal), "nb")
+
+        let bokmalPrompt = try XCTUnwrap(bokmal.systemPrompt(configuredLanguage: "nb"))
+        XCTAssertTrue(bokmalPrompt.contains(PromptAction.norwegianBokmalCleanupPrompt.trimmingCharacters(in: .whitespacesAndNewlines)))
+        XCTAssertTrue(bokmalPrompt.contains("Configured source language:"))
+        XCTAssertTrue(bokmalPrompt.contains("(nb)."))
+
+        let nynorskPrompt = try XCTUnwrap(nynorsk.systemPrompt(configuredLanguage: "nb"))
+        XCTAssertTrue(nynorskPrompt.contains(PromptAction.norwegianNynorskCleanupPrompt.trimmingCharacters(in: .whitespacesAndNewlines)))
+        XCTAssertTrue(nynorskPrompt.contains("Configured source language:"))
+        XCTAssertTrue(nynorskPrompt.contains("(nb)."))
+
+        let detectedNynorskPrompt = try XCTUnwrap(
+            nynorsk.systemPrompt(detectedLanguage: "nn", configuredLanguage: "nb")
+        )
+        XCTAssertTrue(detectedNynorskPrompt.contains("Detected source language:"))
+        XCTAssertTrue(detectedNynorskPrompt.contains("Norwegian Nynorsk (nn)"))
+        XCTAssertTrue(detectedNynorskPrompt.contains(PromptAction.norwegianNynorskCleanupPrompt.trimmingCharacters(in: .whitespacesAndNewlines)))
+
+        let bokmalPreset = try XCTUnwrap(PromptAction.presets.first { $0.name == PromptAction.norwegianBokmalPresetName })
+        let nynorskPreset = try XCTUnwrap(PromptAction.presets.first { $0.name == PromptAction.norwegianNynorskPresetName })
+        XCTAssertEqual(bokmalPreset.prompt, PromptAction.norwegianBokmalCleanupPrompt)
+        XCTAssertEqual(nynorskPreset.prompt, PromptAction.norwegianNynorskCleanupPrompt)
+        XCTAssertEqual(bokmalPreset.cloudModel, PromptAction.norwegianCleanupModelId)
+        XCTAssertEqual(nynorskPreset.cloudModel, PromptAction.norwegianCleanupModelId)
+
+        let reloaded = WorkflowService(appSupportDirectory: appSupportDirectory, userDefaults: defaults)
+        reloaded.seedNorwegianDefaultWorkflowsIfNeeded()
+        XCTAssertEqual(reloaded.workflows.count, 2)
+    }
+
+    func testNorwegianDefaultWorkflowSeedPreservesExistingWorkflowPreferences() throws {
+        let appSupportDirectory = try TestSupport.makeTemporaryDirectory(prefix: "WorkflowServiceTests-Norwegian")
+        defer { TestSupport.remove(appSupportDirectory) }
+        let suiteName = "WorkflowServiceTests-Norwegian-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let service = WorkflowService(appSupportDirectory: appSupportDirectory, userDefaults: defaults)
+        let existing = try XCTUnwrap(service.addWorkflow(
+            name: "My workflow",
+            template: .dictation,
+            trigger: .global()
+        ))
+
+        service.seedNorwegianDefaultWorkflowsIfNeeded()
+
+        XCTAssertEqual(service.workflows.map(\.id), [existing.id])
+    }
+
     func testAvailableRuleNamesExposeWorkflowsButNotLegacyProfiles() throws {
         let appSupportDirectory = try TestSupport.makeTemporaryDirectory(prefix: "WorkflowServiceTests")
         defer { TestSupport.remove(appSupportDirectory) }

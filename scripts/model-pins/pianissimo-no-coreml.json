@@ -1,0 +1,116 @@
+{
+  "repository": "KlangAI/pianissimo-no-coreml",
+  "revision": "d93fe7c49d87ab03355507324a58118990a025a3",
+  "files": [
+    {
+      "path": "Decoder.mlmodelc/analytics/coremldata.bin",
+      "bytes": 243,
+      "sha256": "2f9c4f1ca8c41d5b96c216a73275578f90d8671c6471ca581f9e31d8988d9ec1"
+    },
+    {
+      "path": "Decoder.mlmodelc/coremldata.bin",
+      "bytes": 582,
+      "sha256": "a4affec3ec30eee0cafa90da8b89d0ca3186a3e62c781f839c29586b9a065327"
+    },
+    {
+      "path": "Decoder.mlmodelc/model.mil",
+      "bytes": 13115,
+      "git_blob_sha1": "147c2e39e7ec27d4c52fd31cf2e13134cb693c7f"
+    },
+    {
+      "path": "Decoder.mlmodelc/weights/weight.bin",
+      "bytes": 23604992,
+      "sha256": "9ea2a3575af249844dce0f1e60627a09931f3e3d87f4618a830aa013e4a2b841"
+    },
+    {
+      "path": "Encoder.mlmodelc/analytics/coremldata.bin",
+      "bytes": 243,
+      "sha256": "8676b7e530ff0a9935d08e86050dd1ee654d1f33fe02d48d048ac07a9c4b61c4"
+    },
+    {
+      "path": "Encoder.mlmodelc/coremldata.bin",
+      "bytes": 539,
+      "sha256": "6a8985e95f933baed69408f122d438a12d9fe5a4f72bda0249bb983d8efde6a7"
+    },
+    {
+      "path": "Encoder.mlmodelc/model.mil",
+      "bytes": 964337,
+      "git_blob_sha1": "9e149626b4d8c079a2d4d89a55713f0d3c25fe4a"
+    },
+    {
+      "path": "Encoder.mlmodelc/weights/weight.bin",
+      "bytes": 601840960,
+      "sha256": "44f9553f21e6b75bf172ce6425b5c2f994d92193410119c00f09e6720049b51b"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/analytics/coremldata.bin",
+      "bytes": 243,
+      "sha256": "2152fd8f064f5a1a37e57928f6b1cd1af91c8bb441efd9c3ee7e9cddbbb71993"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/coremldata.bin",
+      "bytes": 619,
+      "sha256": "d5e90b657e5dc600c3f1d63bfb44a9830b80d77909db34069f26ef5a2be18b3c"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/model.mil",
+      "bytes": 11782,
+      "git_blob_sha1": "960dddde3d734b16ad79afc0ed40cd8c7c07ed09"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/weights/weight.bin",
+      "bytes": 12642764,
+      "sha256": "36b48aca3ed8e0750c6b02ac2d6ca549e28eb4518d0618fe8dc4003b31e403a7"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/analytics/coremldata.bin",
+      "bytes": 243,
+      "sha256": "c27aec9bb2c036c446b2437cc7b56efa24d46bca82e0276bbf05e36abd207e5e"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/coremldata.bin",
+      "bytes": 521,
+      "sha256": "52bb8675d11867e13d0350692884ef7c4b841e983925c122a9a419f48ff7d932"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/model.mil",
+      "bytes": 26318,
+      "git_blob_sha1": "6ef3a00269f2c9a6b90ad550bb76a4f32cd6bef1"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/weights/weight.bin",
+      "bytes": 592384,
+      "sha256": "d374edc6e5cdb6e0429cfee7cc43b3a899150c3c3ebc24edcfb460046a3a9bf1"
+    },
+    {
+      "path": "Prompt.mlmodelc/analytics/coremldata.bin",
+      "bytes": 243,
+      "sha256": "3846d234a584ee4a57b9b057c4afb17f11001f51097fb0319b0aaedc9c0894fe"
+    },
+    {
+      "path": "Prompt.mlmodelc/coremldata.bin",
+      "bytes": 546,
+      "sha256": "a7590791993f3b24da802357f79e1e073f949a59fca8526c7633fdb5c9369526"
+    },
+    {
+      "path": "Prompt.mlmodelc/model.mil",
+      "bytes": 6764,
+      "git_blob_sha1": "9ce8c7738bfb74149375c4fa2d134f7ddf2424c8"
+    },
+    {
+      "path": "Prompt.mlmodelc/weights/weight.bin",
+      "bytes": 8923584,
+      "sha256": "714865bfa8f43f88154e3cdd3e53be2d61ee461f8e12fc96eedcf3babfc29b6c"
+    },
+    {
+      "path": "parakeet_v3_vocab.json",
+      "bytes": 151122,
+      "git_blob_sha1": "c684822ec3b671ebc449c433a7012398d39b8bb0"
+    },
+    {
+      "path": "parakeet_vocab.json",
+      "bytes": 151122,
+      "git_blob_sha1": "c684822ec3b671ebc449c433a7012398d39b8bb0"
+    }
+  ]
+}

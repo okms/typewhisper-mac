@@ -611,6 +611,12 @@ struct TypeWhisperApp<WindowConfiguration: ManagedAppWindowSceneConfiguration>: 
         LaunchSignposts.beginLaunch()
         WhatsNewCoordinator.shared = WhatsNewCoordinator()
 
+        #if !APPSTORE && arch(arm64)
+        if !AppConstants.isScreenshotAutomation {
+            NorwegianDictationDefaults.seed(in: .standard, cleanupModelId: PromptAction.norwegianCleanupModelId)
+        }
+        #endif
+
         // Trigger ServiceContainer initialization
         let serviceContainer = LaunchSignposts.signposter.withIntervalSignpost("Launch.serviceContainer") {
             ServiceContainer.shared

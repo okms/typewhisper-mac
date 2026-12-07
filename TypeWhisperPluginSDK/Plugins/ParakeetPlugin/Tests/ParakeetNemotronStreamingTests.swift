@@ -24,7 +24,10 @@ final class ParakeetNemotronStreamingTests: XCTestCase {
         XCTAssertTrue(version.streamsLive)
         XCTAssertFalse(version.supportsVocabularyBoosting)
         XCTAssertTrue(version.acceptsLanguageHint)
-        XCTAssertTrue(ParakeetVersion.allCases.filter { $0 != version }.allSatisfy { !$0.streamsLive && $0.supportsVocabularyBoosting })
+        XCTAssertTrue(
+            ParakeetVersion.allCases.filter { $0 != version && $0 != .klangPianissimo }
+                .allSatisfy { !$0.streamsLive && $0.supportsVocabularyBoosting }
+        )
     }
 
     func testNemotronDownloadsAPinnedRevisionOfTheRegistryRepositoryIntoItsOwnFolder() {

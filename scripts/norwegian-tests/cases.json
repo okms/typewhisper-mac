@@ -1,0 +1,67 @@
+{
+  "fixture_type": "synthetic local macOS Nora TTS; smoke/regression only, not natural-speech quality evidence",
+  "voice": "Nora",
+  "sample_rate_hz": 16000,
+  "channels": 1,
+  "engine": "parakeet",
+  "model": "klang-pianissimo-no",
+  "cases": [
+    {
+      "id": "nb01",
+      "language": "nb",
+      "category": "baseline",
+      "reference": "I dag skal jeg jobbe hjemmefra og sende rapporten før lunsj.",
+      "required_terms": ["hjemmefra", "rapporten", "lunsj"],
+      "max_wer": 0.45
+    },
+    {
+      "id": "nb02",
+      "language": "nb",
+      "category": "baseline",
+      "reference": "Møtet med Nora begynner klokka halv tre på tirsdag.",
+      "required_terms": ["nora", "halv tre", "tirsdag"],
+      "max_wer": 0.45
+    },
+    {
+      "id": "nb03",
+      "language": "nb",
+      "category": "adversarial-proper-nouns",
+      "reference": "Møtereferatet fra Teams skal lagres i Obsidian, og lenken sendes på Slack.",
+      "required_terms": ["teams", "obsidian", "slack"],
+      "max_wer": 0.55
+    },
+    {
+      "id": "nb04",
+      "language": "nb",
+      "category": "adversarial-units-and-numbers",
+      "reference": "På lageret teller vi tre USB-C-kabler og to HDMI-adaptere.",
+      "required_terms": ["tre", "usb-c", "to", "hdmi"],
+      "max_wer": 0.55
+    },
+    {
+      "id": "nb05",
+      "language": "nb",
+      "category": "adversarial-compounds",
+      "reference": "Vi dro gjennom skjærgården før vi kjøpte et nytt skjærebrett.",
+      "required_terms": ["skjærgården", "skjærebrett"],
+      "max_wer": 0.55
+    },
+    {
+      "id": "nb06",
+      "language": "nb",
+      "category": "adversarial-negation-and-order",
+      "reference": "Ikke send fakturaen før Mari har godkjent beløpet.",
+      "required_terms": ["ikke", "før", "godkjent"],
+      "max_wer": 0.55
+    },
+    {
+      "id": "nb07",
+      "language": "nb",
+      "category": "adversarial-long-window",
+      "reference": "På mandag skal vi samle teamet før arbeidsdagen begynner. Først sjekker vi at rapporten fra SharePoint er ferdig, og så sammenligner vi tallene med regnearket fra forrige uke. Nora tar med notatene fra møtet, mens Mari undersøker hvorfor beløpet på fakturaen ikke stemmer. Vi skal ikke sende dokumentet videre før alle har kontrollert navn, datoer og summer. Etter lunsj går vi gjennom planen på nytt, retter eventuelle feil og skriver ned hvem som følger opp hver oppgave. Hvis noe fortsatt er uklart, spør vi kunden i stedet for å gjette. Til slutt lagrer vi den godkjente versjonen i Obsidian og sender lenken til resten av gruppen.",
+      "required_terms": ["mandag", "ikke", "før", "SharePoint", "Obsidian", "lenken"],
+      "max_wer": 0.55,
+      "minimum_duration_s": 16
+    }
+  ]
+}
