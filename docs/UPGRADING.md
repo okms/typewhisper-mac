@@ -27,7 +27,7 @@ Once an upstream release supports your preferred Norwegian speech engine and cle
 
 ## Comparing Apple Intelligence with Gemma
 
-On the configured Mac, ordinary dictation uses the always-on `Norsk språkvask (Bokmål)` workflow with Gemma. The manually added `Norsk språkvask (Bokmål) – Apple` workflow uses the same instructions, the Apple Intelligence provider override and the Manual trigger. Select it from the Workflow Palette for a trial. To compare the same raw transcript, open each workflow in Settings → Workflows → Edit, paste it into Try It Out, then choose Run Test. Returning to ordinary dictation uses Gemma again. The Apple workflow is user configuration and is included in a workflow export. The on-device Apple model is installed and managed by macOS.
+On the configured Mac, both Bokmål workflows are enabled with the Always trigger. For ordinary dictation, the higher matching row wins. In Settings → Workflows, click ↑ on `Norsk språkvask (Bokmål) – Apple` to use Apple Intelligence, or ↑ on `Norsk språkvask (Bokmål)` to return to Gemma. The rows are adjacent, with Gemma initially first. Each has its own provider override and the same instructions. App- or website-specific matches take priority over Always. To compare the same raw transcript, open each workflow in Settings → Workflows → Edit, paste it into Try It Out and choose Run Test. Both rows are included in a workflow export. macOS manages the on-device Apple model.
 
 ## Private backup
 
